@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Climb — YouTube Journey Tracker</title>
+<style>
+  :root{
+    --bg:#0e0d10;
+    --panel:#17151a;
+    --panel-2:#1f1c23;
+    --line:#2c2832;
+    --text:#f1ede6;
+    --muted:#9a93a3;
+    --accent:#ff3b30;
+    --gold:#ffcb47;
+    --done:#5fd17a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Georgia', 'Times New Roman', serif;
+    line-height:1.5;
+  }
+  .utility{font-family:'Courier New',monospace;letter-spacing:0.05em;}
+
+  header{
+    padding:60px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute;
+    top:-50%;left:50%;
+    transform:translateX(-50%);
+    width:600px;height:600px;
+    background:radial-gradient(circle, rgba(255,59,48,0.18), transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(2.2rem, 6vw, 4rem);
+    font-weight:400;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    color:var(--muted);
+    margin-top:10px;
+    font-size:1.05rem;
+    font-style:italic;
+  }
+
+  .stats{
+    display:flex;
+    justify-content:center;
+    gap:50px;
+    flex-wrap:wrap;
+    margin-top:36px;
+    position:relative;
+  }
+  .stat{text-align:center;}
+  .stat .num{
+    font-family:'Courier New',monospace;
+    font-size:2.4rem;
+    font-weight:700;
+    color:var(--gold);
+  }
+  .stat .label{
+    font-size:0.75rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    margin-top:4px;
+  }
+
+  /* progress meter */
+  .meter-wrap{
+    max-width:900px;
+    margin:48px auto 0;
+    padding:0 24px;
+  }
+  .meter{
+    height:10px;
+    background:var(--panel-2);
+    border-radius:6px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .meter-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--accent), var(--gold));
+    width:0%;
+    transition:width 0.6s ease;
+  }
+  .meter-caption{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:var(--muted);
+    margin-top:6px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+  }
+
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:50px 24px 100px;
+  }
+
+  .section-title{
+    font-family:'Courier New',monospace;
+    font-size:0.8rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:50px 0 20px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-title:first-child{margin-top:0;}
+
+  .milestone{
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+    padding:16px 18px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+  .milestone:hover{
+    border-color:var(--accent);
+    transform:translateX(2px);
+  }
+  .milestone.done{
+    background:var(--panel-2);
+    border-color:var(--done);
+  }
+  .checkbox{
+    width:24px;height:24px;
+    flex-shrink:0;
+    border:2px solid var(--muted);
+    border-radius:50%;
+    margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.9rem;
+    transition:all 0.2s;
+  }
+  .milestone.done .checkbox{
+    border-color:var(--done);
+    background:var(--done);
+    color:#0e0d10;
+  }
+  .milestone-body{flex:1;}
+  .milestone-title{
+    font-size:1.05rem;
+  }
+  .milestone.done .milestone-title{
+    color:var(--muted);
+    text-decoration:line-through;
+  }
+  .milestone-desc{
+    font-family:'Courier New',monospace;
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .milestone-date{
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:var(--gold);
+    margin-top:6px;
+    min-height:1em;
+  }
+
+  .reset-bar{
+    text-align:center;
+    margin-top:60px;
+    padding-top:30px;
+    border-top:1px solid var(--line);
+  }
+  .reset-btn{
+    font-family:'Courier New',monospace;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--muted);
+    padding:10px 24px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:0.75rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    transition:all 0.2s;
+  }
+  .reset-btn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  footer{
+    text-align:center;
+    padding:30px 24px 60px;
+    color:var(--muted);
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Episode 0 — The Climb</div>
+  <h1>50 Million Subscribers</h1>
+  <div class="subtitle">Every checkbox is a step on the way up.</div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num" id="doneCount">0</div>
+      <div class="label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="totalCount">0</div>
+      <div class="label">Total Milestones</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="pctCount">0%</div>
+      <div class="label">Progress</div>
+    </div>
+  </div>
+
+  <div class="meter-wrap">
+    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-caption">
+      <span>Day 1</span>
+      <span>50,000,000 subs</span>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="reset-bar" style="max-width:900px;margin:0 auto;padding:0 24px;">
+  <button class="reset-btn" onclick="resetAll()">Reset All Progress</button>
+</div>
+
+<footer>built for the long game — keep climbing</footer>
+
+<script>
+const DATA = [
+  {
+    section: "Foundation",
+    items: [
+      { id:"theme", title:"Decide channel theme/niche", desc:"Pick the topic you can talk about for years" },
+      { id:"audience", title:"Define target audience", desc:"Who exactly are you making videos for?" },
+      { id:"name", title:"Decide channel name", desc:"Memorable, searchable, available across platforms" },
+      { id:"description", title:"Write channel description", desc:"About section, keywords, posting schedule" },
+      { id:"branding", title:"Design logo & banner", desc:"Profile picture, channel art, thumbnail template" },
+      { id:"socials", title:"Set up social handles", desc:"Instagram, X, etc. matching channel name" },
+    ]
+  },
+  {
+    section: "Launch",
+    items: [
+      { id:"script1", title:"Write first video script", desc:"Hook, body, CTA structure" },
+      { id:"record1", title:"Record first video", desc:"Just hit record — perfection comes later" },
+      { id:"edit1", title:"Edit first video", desc:"Cuts, music, captions, pacing" },
+      { id:"thumb1", title:"Design first thumbnail", desc:"High contrast, readable at small size" },
+      { id:"upload1", title:"Upload first video", desc:"Title, tags, description, end screen" },
+      { id:"first-short", title:"Post first Short", desc:"Test the algorithm with short-form" },
+      { id:"schedule", title:"Set posting schedule", desc:"Consistency > frequency" },
+    ]
+  },
+  {
+    section: "Early Traction",
+    items: [
+      { id:"sub-1", title:"1 subscriber", desc:"Someone other than you believes in this" },
+      { id:"first-comment", title:"First comment", desc:"Real human engagement" },
+      { id:"sub-10", title:"10 subscribers", desc:"" },
+      { id:"100views", title:"First video hits 100 views", desc:"" },
+      { id:"sub-50", title:"50 subscribers", desc:"" },
+      { id:"sub-100", title:"100 subscribers", desc:"" },
+      { id:"1kviews", title:"First video hits 1,000 views", desc:"" },
+      { id:"sub-500", title:"500 subscribers", desc:"" },
+    ]
+  },
+  {
+    section: "Building Momentum",
+    items: [
+      { id:"sub-1k", title:"1,000 subscribers", desc:"Monetization eligibility starts (with 4K watch hours)" },
+      { id:"4kwatch", title:"4,000 watch hours", desc:"Unlocks YouTube Partner Program" },
+      { id:"monetized", title:"Channel monetized", desc:"First ad revenue" },
+      { id:"10kviews", title:"First video hits 10,000 views", desc:"" },
+      { id:"100videos", title:"100 videos uploaded", desc:"Consistency milestone" },
+      { id:"first-collab", title:"First collaboration", desc:"Cross-pollinate audiences" },
+      { id:"sub-5k", title:"5,000 subscribers", desc:"" },
+      { id:"sub-10k", title:"10,000 subscribers", desc:"" },
+    ]
+  },
+  {
+    section: "Scaling Up",
+    items: [
+      { id:"first-sponsor", title:"First sponsorship deal", desc:"Brand deals begin" },
+      { id:"100kviews", title:"First video hits 100,000 views", desc:"" },
+      { id:"sub-50k", title:"50,000 subscribers", desc:"" },
+      { id:"sub-100k", title:"100,000 subscribers — Silver Play Button", desc:"YouTube sends you an award" },
+      { id:"viral1", title:"First viral video (1M+ views)", desc:"" },
+      { id:"sub-500k", title:"500,000 subscribers", desc:"" },
+    ]
+  },
+  {
+    section: "The Big Leagues",
+    items: [
+      { id:"sub-1m", title:"1,000,000 subscribers — Gold Play Button", desc:"The dream becomes real" },
+      { id:"team", title:"Hire first team member / editor", desc:"Scale beyond yourself" },
+      { id:"sub-5m", title:"5,000,000 subscribers", desc:"" },
+      { id:"sub-10m", title:"10,000,000 subscribers — Diamond Play Button", desc:"" },
+      { id:"sub-25m", title:"25,000,000 subscribers", desc:"" },
+      { id:"sub-50m", title:"50,000,000 subscribers — Red Diamond Play Button", desc:"The summit." },
+    ]
+  }
+];
+
+const STORAGE_KEY = "ytJourneyProgress";
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+
+function saveProgress(progress){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function render(){
+  const progress = loadProgress();
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  let total = 0, done = 0;
+
+  DATA.forEach(section => {
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = section.section;
+    main.appendChild(h);
+
+    section.items.forEach(item => {
+      total++;
+      const isDone = !!progress[item.id];
+      if(isDone) done++;
+
+      const el = document.createElement('div');
+      el.className = 'milestone' + (isDone ? ' done' : '');
+      el.onclick = () => toggle(item.id);
+
+      const dateStr = (isDone && progress[item.id+'_date']) ? '✓ ' + progress[item.id+'_date'] : '';
+
+      el.innerHTML = `
+        <div class="checkbox">${isDone ? '✓' : ''}</div>
+        <div class="milestone-body">
+          <div class="milestone-title">${item.title}</div>
+          ${item.desc ? `<div class="milestone-desc">${item.desc}</div>` : ''}
+          <div class="milestone-date">${dateStr}</div>
+        </div>
+      `;
+      main.appendChild(el);
+    });
+  });
+
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('pctCount').textContent = pct + '%';
+  document.getElementById('meterFill').style.width = pct + '%';
+}
+
+function toggle(id){
+  const progress = loadProgress();
+  if(progress[id]){
+    delete progress[id];
+    delete progress[id+'_date'];
+  } else {
+    progress[id] = true;
+    progress[id+'_date'] = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  }
+  saveProgress(progress);
+  render();
+}
+
+function resetAll(){
+  if(confirm('Reset all progress? This cannot be undone.')){
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>

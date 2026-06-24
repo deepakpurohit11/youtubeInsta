@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile Preview</title>
+<style>
+  :root{
+    --bg:#000;
+    --surface:#000;
+    --text:#fafafa;
+    --muted:#a8a8a8;
+    --line:#262626;
+    --blue:#0095f6;
+    --grid-bg:#1a1a1a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width:935px;
+    margin:0 auto;
+  }
+
+  /* top bar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    z-index:10;
+  }
+  .topbar .username{
+    font-size:1.1rem;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .topbar .username .lock{font-size:0.9rem;}
+  .topbar .icons{ display:flex; gap:18px; font-size:1.3rem; }
+  .back-link{
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:var(--muted);
+    text-decoration:none;
+    letter-spacing:0.1em;
+    display:block;
+    padding:10px 16px 0;
+  }
+  .back-link:hover{ color:#fff; }
+
+  /* profile header */
+  .profile-header{
+    display:flex;
+    align-items:center;
+    gap:28px;
+    padding:24px 16px;
+  }
+  .avatar-wrap{
+    position:relative;
+    flex-shrink:0;
+  }
+  .avatar{
+    width:86px;height:86px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#262626;
+    border:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2rem;
+    color:var(--muted);
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .avatar img{ width:100%; height:100%; object-fit:cover; }
+  .avatar-edit-badge{
+    position:absolute;
+    bottom:0; right:0;
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--blue);
+    border:2px solid var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.8rem;
+    cursor:pointer;
+  }
+
+  .stats-row{
+    display:flex;
+    gap:34px;
+    flex:1;
+  }
+  .stat{
+    text-align:center;
+  }
+  .stat .num{
+    font-size:1.1rem;
+    font-weight:600;
+  }
+  .stat .label{
+    font-size:0.85rem;
+    color:var(--muted);
+  }
+
+  .bio-section{
+    padding:0 16px 18px;
+  }
+  .display-name{
+    font-weight:600;
+    font-size:0.95rem;
+    margin-bottom:4px;
+  }
+  .bio-text{
+    font-size:0.9rem;
+    white-space:pre-wrap;
+    line-height:1.4;
+    color:var(--text);
+  }
+  .bio-link{
+    font-size:0.9rem;
+    color:#e0f0ff;
+    font-weight:600;
+    margin-top:4px;
+  }
+  .edit-bio-btn{
+    margin-top:10px;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+
+  /* action buttons row */
+  .actions{
+    display:flex;
+    gap:8px;
+    padding:0 16px 18px;
+  }
+  .actions button{
+    flex:1;
+    background:#262626;
+    color:var(--text);
+    border:none;
+    padding:8px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+
+  /* tabs */
+  .tabs{
+    display:flex;
+    border-top:1px solid var(--line);
+    justify-content:center;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:12px 0;
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+    color:var(--muted);
+    text-transform:uppercase;
+    cursor:pointer;
+    border-top:1px solid transparent;
+    margin-top:-1px;
+  }
+  .tab.active{
+    color:var(--text);
+    border-top:1px solid var(--text);
+  }
+
+  /* grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:3px;
+    padding-bottom:40px;
+  }
+  .grid-item{
+    aspect-ratio:1;
+    background:var(--grid-bg);
+    overflow:hidden;
+    position:relative;
+  }
+  .grid-item img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .upload-tile{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    cursor:pointer;
+    border:1px dashed var(--line);
+    font-size:0.75rem;
+    gap:6px;
+    text-align:center;
+    padding:8px;
+  }
+  .upload-tile .plus{
+    font-size:1.8rem;
+    line-height:1;
+  }
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+  }
+  .empty-state .circle{
+    width:90px;height:90px;
+    border:2px solid var(--muted);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:2.5rem;
+    margin:0 auto 16px;
+  }
+  .empty-state h2{
+    font-size:1.6rem;
+    font-weight:300;
+    margin-bottom:6px;
+  }
+  .empty-state p{ font-size:0.9rem; }
+
+  .grid-item .remove-btn{
+    position:absolute;
+    top:4px; right:4px;
+    width:22px;height:22px;
+    background:rgba(0,0,0,0.6);
+    border:none;
+    border-radius:50%;
+    color:#fff;
+    font-size:0.85rem;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  .grid-item:hover .remove-btn{ display:flex; }
+
+  /* modal for editing bio */
+  .modal-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.7);
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:#1a1a1a;
+    border-radius:12px;
+    padding:24px;
+    width:90%;
+    max-width:380px;
+  }
+  .modal h3{ margin-bottom:14px; font-weight:600; font-size:1rem; }
+  .modal label{
+    display:block;
+    font-size:0.75rem;
+    color:var(--muted);
+    margin:12px 0 4px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+  .modal input, .modal textarea{
+    width:100%;
+    background:#262626;
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    padding:10px;
+    font-size:0.9rem;
+    font-family:inherit;
+    resize:vertical;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+  }
+  .modal-actions button{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    font-weight:600;
+    cursor:pointer;
+    font-size:0.9rem;
+  }
+  .btn-cancel{ background:#262626; color:var(--text); }
+  .btn-save{ background:var(--blue); color:#fff; }
+
+  input[type=file]{ display:none; }
+</style>
+</head>
+<body>
+
+<a class="back-link" href="instagram-hub.html">← back</a>
+
+<div class="topbar">
+  <div class="username"><span class="lock">🔒</span><span id="topUsername">your_username</span> ▾</div>
+  <div class="icons">
+    <span>➕</span><span>☰</span>
+  </div>
+</div>
+
+<div class="profile-header">
+  <div class="avatar-wrap">
+    <label class="avatar" id="avatarBox" for="avatarInput">👤</label>
+    <input type="file" id="avatarInput" accept="image/*">
+    <div class="avatar-edit-badge" id="avatarBadge">+</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="num" id="postCount">0</div><div class="label">posts</div></div>
+    <div class="stat"><div class="num" id="followerCount">0</div><div class="label">followers</div></div>
+    <div class="stat"><div class="num" id="followingCount">0</div><div class="label">following</div></div>
+  </div>
+</div>
+
+<div class="bio-section">
+  <div class="display-name" id="displayName">Your Name</div>
+  <div class="bio-text" id="bioText">Add a bio to describe your page ✨</div>
+  <div class="bio-link" id="bioLink" style="display:none;"></div>
+  <button class="edit-bio-btn" onclick="openModal()">Edit profile</button>
+</div>
+
+<div class="actions">
+  <button>Edit profile</button>
+  <button>Share profile</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active">⊞ Posts</div>
+  <div class="tab">▶ Reels</div>
+  <div class="tab">🏷 Tagged</div>
+</div>
+
+<div id="gridContainer"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Edit profile</h3>
+    <label>Username</label>
+    <input type="text" id="inputUsername" placeholder="your_username">
+    <label>Name</label>
+    <input type="text" id="inputName" placeholder="Your Name">
+    <label>Bio</label>
+    <textarea id="inputBio" rows="3" placeholder="Write something about your page..."></textarea>
+    <label>Link</label>
+    <input type="text" id="inputLink" placeholder="yourlink.com">
+    <label>Following count</label>
+    <input type="number" id="inputFollowing" placeholder="0" min="0">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" multiple>
+
+<script>
+const STORAGE_KEY = "igProfileData";
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {
+      username: "your_username",
+      name: "Your Name",
+      bio: "",
+      link: "",
+      following: 0,
+      avatar: null,
+      posts: []
+    };
+  }catch(e){
+    return { username:"your_username", name:"Your Name", bio:"", link:"", following:0, avatar:null, posts:[] };
+  }
+}
+
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let data = loadData();
+
+// Follower formula: starts at 0, grows gradually with posts
+function calcFollowers(postCount){
+  if(postCount === 0) return 0;
+  // gradual growth curve: roughly +3-15 followers per post, compounding slightly
+  let followers = 0;
+  for(let i=1; i<=postCount; i++){
+    followers += Math.floor(3 + i * 1.4 + Math.random()*0); // deterministic-ish
+  }
+  return followers;
+}
+
+// Use a deterministic version so it doesn't change on reload
+function calcFollowersDeterministic(postCount){
+  if(postCount === 0) return 0;
+  let followers = 0;
+  for(let i=1; i<=postCount; i++){
+    followers += Math.floor(3 + i * 1.4);
+  }
+  return followers;
+}
+
+function formatCount(n){
+  if(n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'M';
+  if(n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'K';
+  return n.toString();
+}
+
+function render(){
+  document.getElementById('topUsername').textContent = data.username || 'your_username';
+  document.getElementById('displayName').textContent = data.name || 'Your Name';
+
+  const bioEl = document.getElementById('bioText');
+  if(data.bio && data.bio.trim()){
+    bioEl.textContent = data.bio;
+    bioEl.style.color = 'var(--text)';
+  } else {
+    bioEl.textContent = 'Add a bio to describe your page ✨';
+    bioEl.style.color = 'var(--muted)';
+  }
+
+  const linkEl = document.getElementById('bioLink');
+  if(data.link && data.link.trim()){
+    linkEl.textContent = '🔗 ' + data.link;
+    linkEl.style.display = 'block';
+  } else {
+    linkEl.style.display = 'none';
+  }
+
+  const postCount = data.posts.length;
+  document.getElementById('postCount').textContent = postCount;
+  document.getElementById('followingCount').textContent = data.following || 0;
+
+  const followers = calcFollowersDeterministic(postCount);
+  document.getElementById('followerCount').textContent = formatCount(followers);
+
+  // avatar
+  const avatarBox = document.getElementById('avatarBox');
+  if(data.avatar){
+    avatarBox.innerHTML = `<img src="${data.avatar}" alt="profile picture">`;
+  } else {
+    avatarBox.innerHTML = '👤';
+  }
+
+  // grid
+  const grid = document.getElementById('gridContainer');
+  if(postCount === 0){
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="circle">📷</div>
+        <h2>Share Photos</h2>
+        <p>When you share photos, they will appear on your profile.</p>
+        <button class="edit-bio-btn" style="margin-top:16px;" onclick="document.getElementById('photoInput').click()">Upload your first photo</button>
+      </div>
+    `;
+  } else {
+    let html = '<div class="grid">';
+    data.posts.forEach((src, idx) => {
+      html += `
+        <div class="grid-item">
+          <img src="${src}" alt="post ${idx+1}">
+          <button class="remove-btn" onclick="removePost(${idx})">✕</button>
+        </div>
+      `;
+    });
+    html += `
+      <div class="grid-item upload-tile" onclick="document.getElementById('photoInput').click()">
+        <div class="plus">+</div>
+        <div>Add Photo</div>
+      </div>
+    `;
+    html += '</div>';
+    grid.innerHTML = html;
+  }
+}
+
+function removePost(idx){
+  data.posts.splice(idx, 1);
+  saveData(data);
+  render();
+}
+
+document.getElementById('photoInput').addEventListener('change', function(e){
+  const files = Array.from(e.target.files);
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      data.posts.unshift(ev.target.result);
+      loaded++;
+      if(loaded === files.length){
+        saveData(data);
+        render();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+});
+
+document.getElementById('avatarInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    data.avatar = ev.target.result;
+    saveData(data);
+    render();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+function openModal(){
+  document.getElementById('inputUsername').value = data.username || '';
+  document.getElementById('inputName').value = data.name || '';
+  document.getElementById('inputBio').value = data.bio || '';
+  document.getElementById('inputLink').value = data.link || '';
+  document.getElementById('inputFollowing').value = data.following || 0;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveProfile(){
+  data.username = document.getElementById('inputUsername').value.trim() || 'your_username';
+  data.name = document.getElementById('inputName').value.trim() || 'Your Name';
+  data.bio = document.getElementById('inputBio').value;
+  data.link = document.getElementById('inputLink').value.trim();
+  data.following = parseInt(document.getElementById('inputFollowing').value) || 0;
+  saveData(data);
+  closeModal();
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Climb — Choose Your Platform</title>
+<style>
+  :root{
+    --bg:#0e0d10;
+    --panel:#17151a;
+    --line:#2c2832;
+    --text:#f1ede6;
+    --muted:#9a93a3;
+    --yt:#ff3b30;
+    --ig1:#feda75;
+    --ig2:#d62976;
+    --ig3:#962fbf;
+    --gold:#ffcb47;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Georgia','Times New Roman',serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(2rem,6vw,3.5rem);
+    font-weight:400;
+    margin-bottom:10px;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-style:italic;
+    margin-bottom:60px;
+  }
+  .choices{
+    display:flex;
+    gap:30px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .card{
+    width:240px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:40px 24px;
+    text-decoration:none;
+    color:var(--text);
+    transition:transform 0.2s, border-color 0.2s;
+  }
+  .card:hover{
+    transform:translateY(-6px);
+    border-color:var(--gold);
+  }
+  .icon{
+    width:64px;height:64px;
+    margin:0 auto 20px;
+    border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;
+  }
+  .icon.yt{ background:var(--yt); }
+  .icon.ig{ background:linear-gradient(45deg, var(--ig1), var(--ig2), var(--ig3)); }
+  .card-title{
+    font-size:1.2rem;
+    margin-bottom:6px;
+  }
+  .card-desc{
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    color:var(--muted);
+    letter-spacing:0.05em;
+  }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Episode 0 — The Climb</div>
+  <h1>Where do you want to grow?</h1>
+  <div class="subtitle">Pick a platform to begin tracking your journey.</div>
+
+  <div class="choices">
+    <a class="card" href="youtube-journey-tracker.html">
+      <div class="icon yt">▶</div>
+      <div class="card-title">YouTube</div>
+      <div class="card-desc">Track milestones to 50M subscribers</div>
+    </a>
+    <a class="card" href="instagram-hub.html">
+      <div class="icon ig">📷</div>
+      <div class="card-title">Instagram</div>
+      <div class="card-desc">Track growth & preview your profile</div>
+    </a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Climb — Instagram Journey Tracker</title>
+<style>
+  :root{
+    --bg:#0e0d10;
+    --panel:#17151a;
+    --panel-2:#1f1c23;
+    --line:#2c2832;
+    --text:#f1ede6;
+    --muted:#9a93a3;
+    --accent:#d62976;
+    --gold:#feda75;
+    --done:#5fd17a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Georgia','Times New Roman',serif;
+    line-height:1.5;
+  }
+  header{
+    padding:60px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute;
+    top:-50%;left:50%;
+    transform:translateX(-50%);
+    width:600px;height:600px;
+    background:radial-gradient(circle, rgba(214,41,118,0.18), transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(2.2rem, 6vw, 4rem);
+    font-weight:400;
+    letter-spacing:-0.01em;
+    background:linear-gradient(45deg, var(--gold), var(--accent), #962fbf);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .subtitle{
+    color:var(--muted);
+    margin-top:10px;
+    font-size:1.05rem;
+    font-style:italic;
+  }
+  .stats{
+    display:flex;
+    justify-content:center;
+    gap:50px;
+    flex-wrap:wrap;
+    margin-top:36px;
+    position:relative;
+  }
+  .stat{text-align:center;}
+  .stat .num{
+    font-family:'Courier New',monospace;
+    font-size:2.4rem;
+    font-weight:700;
+    color:var(--gold);
+  }
+  .stat .label{
+    font-size:0.75rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    margin-top:4px;
+  }
+  .meter-wrap{
+    max-width:900px;
+    margin:48px auto 0;
+    padding:0 24px;
+  }
+  .meter{
+    height:10px;
+    background:var(--panel-2);
+    border-radius:6px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .meter-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--accent), #962fbf);
+    width:0%;
+    transition:width 0.6s ease;
+  }
+  .meter-caption{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:var(--muted);
+    margin-top:6px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+  }
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:50px 24px 100px;
+  }
+  .section-title{
+    font-family:'Courier New',monospace;
+    font-size:0.8rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:50px 0 20px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-title:first-child{margin-top:0;}
+  .milestone{
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+    padding:16px 18px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+  .milestone:hover{
+    border-color:var(--accent);
+    transform:translateX(2px);
+  }
+  .milestone.done{
+    background:var(--panel-2);
+    border-color:var(--done);
+  }
+  .checkbox{
+    width:24px;height:24px;
+    flex-shrink:0;
+    border:2px solid var(--muted);
+    border-radius:50%;
+    margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.9rem;
+    transition:all 0.2s;
+  }
+  .milestone.done .checkbox{
+    border-color:var(--done);
+    background:var(--done);
+    color:#0e0d10;
+  }
+  .milestone-body{flex:1;}
+  .milestone-title{font-size:1.05rem;}
+  .milestone.done .milestone-title{
+    color:var(--muted);
+    text-decoration:line-through;
+  }
+  .milestone-desc{
+    font-family:'Courier New',monospace;
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .milestone-date{
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:var(--gold);
+    margin-top:6px;
+    min-height:1em;
+  }
+  .reset-bar{
+    text-align:center;
+    margin-top:60px;
+    padding-top:30px;
+    border-top:1px solid var(--line);
+  }
+  .reset-btn{
+    font-family:'Courier New',monospace;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--muted);
+    padding:10px 24px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:0.75rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    transition:all 0.2s;
+  }
+  .reset-btn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .back{
+    display:inline-block;
+    margin-bottom:20px;
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    color:var(--muted);
+    text-decoration:none;
+    letter-spacing:0.1em;
+  }
+  .back:hover{ color:var(--gold); }
+  footer{
+    text-align:center;
+    padding:30px 24px 60px;
+    color:var(--muted);
+    font-family:'Courier New',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="instagram-hub.html">← back</a><br>
+  <div class="eyebrow">Episode 0 — The Climb</div>
+  <h1>50 Million Followers</h1>
+  <div class="subtitle">Every checkbox is a step on the way up.</div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num" id="doneCount">0</div>
+      <div class="label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="totalCount">0</div>
+      <div class="label">Total Milestones</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="pctCount">0%</div>
+      <div class="label">Progress</div>
+    </div>
+  </div>
+
+  <div class="meter-wrap">
+    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-caption">
+      <span>Day 1</span>
+      <span>50,000,000 followers</span>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="reset-bar" style="max-width:900px;margin:0 auto;padding:0 24px;">
+  <button class="reset-btn" onclick="resetAll()">Reset All Progress</button>
+</div>
+
+<footer>built for the long game — keep climbing</footer>
+
+<script>
+const DATA = [
+  {
+    section: "Foundation",
+    items: [
+      { id:"theme", title:"Decide content theme/niche", desc:"Photos, reels, carousels — pick your lane" },
+      { id:"audience", title:"Define target audience", desc:"Who are you posting for?" },
+      { id:"username", title:"Decide username/handle", desc:"Memorable, available, matches your brand" },
+      { id:"bio", title:"Write bio & description", desc:"Who you are, what you post, link in bio" },
+      { id:"branding", title:"Design profile picture & highlight covers", desc:"Consistent visual identity" },
+      { id:"feed-grid", title:"Plan feed aesthetic/grid", desc:"Color palette, layout consistency" },
+    ]
+  },
+  {
+    section: "Launch",
+    items: [
+      { id:"post1", title:"Post first photo/reel", desc:"Caption, hashtags, location tag" },
+      { id:"highlight1", title:"Create first Story Highlight", desc:"" },
+      { id:"reel1", title:"Post first Reel", desc:"Test reach with short-form video" },
+      { id:"schedule", title:"Set posting schedule", desc:"Consistency builds the algorithm's trust" },
+      { id:"caption-style", title:"Develop caption/voice style", desc:"" },
+    ]
+  },
+  {
+    section: "Early Traction",
+    items: [
+      { id:"foll-1", title:"1 follower", desc:"" },
+      { id:"first-comment", title:"First comment from a stranger", desc:"" },
+      { id:"foll-10", title:"10 followers", desc:"" },
+      { id:"first-100likes", title:"First post hits 100 likes", desc:"" },
+      { id:"foll-50", title:"50 followers", desc:"" },
+      { id:"foll-100", title:"100 followers", desc:"" },
+      { id:"foll-500", title:"500 followers", desc:"" },
+    ]
+  },
+  {
+    section: "Building Momentum",
+    items: [
+      { id:"foll-1k", title:"1,000 followers", desc:"" },
+      { id:"viral-reel", title:"First reel hits 10,000 views", desc:"" },
+      { id:"100posts", title:"100 posts uploaded", desc:"Consistency milestone" },
+      { id:"first-collab", title:"First collaboration / shoutout", desc:"" },
+      { id:"foll-5k", title:"5,000 followers", desc:"" },
+      { id:"foll-10k", title:"10,000 followers", desc:"Swipe-up / link sticker unlocked" },
+    ]
+  },
+  {
+    section: "Scaling Up",
+    items: [
+      { id:"first-sponsor", title:"First paid collaboration", desc:"Brand deals begin" },
+      { id:"viral-100k", title:"First reel hits 100,000 views", desc:"" },
+      { id:"foll-50k", title:"50,000 followers", desc:"" },
+      { id:"foll-100k", title:"100,000 followers", desc:"" },
+      { id:"viral-1m", title:"First reel hits 1,000,000 views", desc:"" },
+      { id:"foll-500k", title:"500,000 followers", desc:"" },
+    ]
+  },
+  {
+    section: "The Big Leagues",
+    items: [
+      { id:"foll-1m", title:"1,000,000 followers", desc:"Verified badge territory" },
+      { id:"team", title:"Hire content team/editor", desc:"Scale beyond yourself" },
+      { id:"foll-5m", title:"5,000,000 followers", desc:"" },
+      { id:"foll-10m", title:"10,000,000 followers", desc:"" },
+      { id:"foll-25m", title:"25,000,000 followers", desc:"" },
+      { id:"foll-50m", title:"50,000,000 followers", desc:"The summit." },
+    ]
+  }
+];
+
+const STORAGE_KEY = "igJourneyProgress";
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+
+function saveProgress(progress){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function render(){
+  const progress = loadProgress();
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  let total = 0, done = 0;
+
+  DATA.forEach(section => {
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = section.section;
+    main.appendChild(h);
+
+    section.items.forEach(item => {
+      total++;
+      const isDone = !!progress[item.id];
+      if(isDone) done++;
+
+      const el = document.createElement('div');
+      el.className = 'milestone' + (isDone ? ' done' : '');
+      el.onclick = () => toggle(item.id);
+
+      const dateStr = (isDone && progress[item.id+'_date']) ? '✓ ' + progress[item.id+'_date'] : '';
+
+      el.innerHTML = `
+        <div class="checkbox">${isDone ? '✓' : ''}</div>
+        <div class="milestone-body">
+          <div class="milestone-title">${item.title}</div>
+          ${item.desc ? `<div class="milestone-desc">${item.desc}</div>` : ''}
+          <div class="milestone-date">${dateStr}</div>
+        </div>
+      `;
+      main.appendChild(el);
+    });
+  });
+
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('pctCount').textContent = pct + '%';
+  document.getElementById('meterFill').style.width = pct + '%';
+}
+
+function toggle(id){
+  const progress = loadProgress();
+  if(progress[id]){
+    delete progress[id];
+    delete progress[id+'_date'];
+  } else {
+    progress[id] = true;
+    progress[id+'_date'] = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  }
+  saveProgress(progress);
+  render();
+}
+
+function resetAll(){
+  if(confirm('Reset all progress? This cannot be undone.')){
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
